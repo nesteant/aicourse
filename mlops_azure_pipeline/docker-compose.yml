@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  mlflow:
+    image: python:3.9-slim
+    command: >
+      sh -c "pip install mlflow &&
+             mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri ./mlruns --default-artifact-root ./mlruns"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlruns
+
+  training:
+    build: .
+    env_file:
+      - .env.azure
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+    volumes:
+      - ./models:/app/models
+      - ./.env.azure:/app/.env.azure
